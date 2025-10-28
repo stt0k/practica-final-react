@@ -1,26 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { equiposService } from "../../services/apiService";
+import axios from "axios";
 import championsLogo from "../../assets/champions.png";
+import Global from "../Global";
 
 const Header = () => {
   const navigate = useNavigate();
   const [equipos, setEquipos] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const url = Global.apiApuestas;
+
+  const loadEquipos = () => {
+    let request = "api/equipos";
+
+    axios.get(url + request).then((response) => {
+      setEquipos(response.data);
+    });
+  };
 
   useEffect(() => {
-    const fetchEquipos = async () => {
-      try {
-        const data = await equiposService.getEquipos();
-        setEquipos(data);
-      } catch (error) {
-        console.error("Error cargando equipos:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEquipos();
+    loadEquipos();
   }, []);
 
   return (
@@ -75,47 +73,26 @@ const Header = () => {
 
               {/* Dropdown Menu */}
               <div className="absolute left-0 top-full mt-1 w-56 bg-white rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                {loading ? (
-                  <div className="p-4 text-gray-500 text-center">
-                    Cargando equipos...
-                  </div>
-                ) : (
-                  <div className="py-2">
-                    {equipos.map((equipo, index) => (
-                      <div
-                        key={equipo.idEquipo || index}
-                        onClick={() =>
-                          navigate(`/equipo/${equipo.idEquipo || index + 1}`)
-                        }
-                        className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-100 cursor-pointer"
-                      >
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100">
-                          {equipo.imagen ? (
-                            <img
-                              src={equipo.imagen}
-                              alt={equipo.nombre}
-                              className="w-6 h-6 object-contain"
-                              onError={(e) => {
-                                e.target.style.display = "none";
-                                e.target.nextSibling.style.display = "block";
-                              }}
-                            />
-                          ) : null}
-                          <span
-                            className={`text-xs font-bold ${
-                              index === 0 ? "text-blue-800" : "text-purple-800"
-                            } ${equipo.imagen ? "hidden" : ""}`}
-                          >
-                            {index === 0 ? "FCB" : "RM"}
-                          </span>
-                        </div>
-                        <div className="text-gray-800 font-medium">
-                          {equipo.nombre}
-                        </div>
+                <div className="py-2">
+                  {equipos.map((equipo, index) => (
+                    <div
+                      key={index}
+                      onClick={() => navigate(`/equipo/${equipo.idEquipo}`)}
+                      className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-100 cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100">
+                        <img
+                          src={equipo.imagen}
+                          alt={equipo.nombre}
+                          className="w-6 h-6 object-contain"
+                        />
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <div className="text-gray-800 font-medium">
+                        {equipo.nombre}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
